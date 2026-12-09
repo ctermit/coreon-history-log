@@ -203,17 +203,16 @@ function CoreonHistoryLog() {
           spacing={7} padding={{ top: 11, bottom: 13 }}>
           {entry.kind === 'handoff' ? (
             <AutoLayout direction="horizontal" width="fill-parent" verticalAlignItems="center" spacing={8}>
-              <Text fontWeight="bold" fontSize={12} fill={COLORS.ink}>{entry.authorName}</Text>
-              <Text fontFamily="JetBrains Mono" fontSize={11} fill={COLORS.muted}>{formatDateTime(entry.createdAt)}</Text>
+              <Text name="Entry author" width="fill-parent" truncate={1} tooltip={entry.authorName} fontWeight="bold" fontSize={12} fill={COLORS.ink}>{entry.authorName}</Text>
+              <Text name="Entry date" width="hug-contents" fontFamily="JetBrains Mono" fontSize={11} fill={COLORS.muted}>{formatDateTime(entry.createdAt)}</Text>
               <Text fontSize={11} fill={COLORS.green} fontWeight="bold">Передано</Text>
             </AutoLayout>
           ) : (
             <AutoLayout name="Category trigger" direction="horizontal" width="fill-parent" verticalAlignItems="center"
               spacing={8} onClick={() => setCategoryEditorId(categoryEditorId === entry.id ? null : entry.id)}>
-              <Text fontWeight="bold" fontSize={12} fill={COLORS.ink}>{entry.authorName}</Text>
-              <Text fontFamily="JetBrains Mono" fontSize={11} fill={COLORS.muted}>{formatDateTime(entry.createdAt)}</Text>
-              <AutoLayout width="fill-parent" height={1} />
-              <Text name="Category hover action" fontSize={11}
+              <Text name="Entry author" width="fill-parent" truncate={1} tooltip={entry.authorName} fontWeight="bold" fontSize={12} fill={COLORS.ink}>{entry.authorName}</Text>
+              <Text name="Entry date" width="hug-contents" fontFamily="JetBrains Mono" fontSize={11} fill={COLORS.muted}>{formatDateTime(entry.createdAt)}</Text>
+              <Text name="Category hover action" width={48} horizontalAlignText="right" fontSize={11}
                 fill={effectiveCategory(entry) === 'added' ? COLORS.green : effectiveCategory(entry) === 'fixed' ? COLORS.amber : COLORS.accent}
                 opacity={effectiveCategory(entry) === 'changed' ? 0 : 1} hoverStyle={{ opacity: 1 }}
                 tooltip="Изменить категорию">

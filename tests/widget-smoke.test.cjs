@@ -203,10 +203,35 @@ test('full history DELETE removes only requested entry and refreshes UI snapshot
 });
 
 
-test('empty AutoLayout spacers have explicit minimal height to avoid 100px Figma rows', () => {
-  const code = fs.readFileSync(path.join(__dirname, '../widget-src/code.tsx'), 'utf8');
-  assert.ok(!code.includes('<AutoLayout width="fill-parent" />'));
-  assert.equal((code.match(/<AutoLayout width="fill-parent" height=\{1\} \/>/g)||[]).length, 1);
+test('long authors use single-line native truncation while date and category retain their space', () => {
+  const f = setupWidget(4);
+  const authorName = 'Long Designer Name / Очень длинное имя автора '.repeat(5);
+  for (const [i, category] of ['changed', 'added', 'fixed'].entries()) {
+    const id = 'id-' + i;
+    f.records.set(id, { ...f.records.get(id), authorName, category });
+  }
+  f.records.set('id-3', { ...f.records.get('id-3'), authorName, kind: 'handoff' });
+  const before = [...f.records.values()];
+  const tree = f.render();
+  const authors = findAll(tree, n => n.props?.name === 'Entry author');
+  assert.equal(authors.length, 4);
+  for (const author of authors) {
+    assert.equal(author.props.width, 'fill-parent');
+    assert.equal(author.props.truncate, 1);
+    assert.equal(author.props.tooltip, authorName);
+    assert.equal(author.children[0], authorName);
+  }
+  const headers = findAll(tree, n => n.props?.name === 'Category trigger');
+  assert.equal(headers.length, 3);
+  for (const header of headers) {
+    assert.equal(header.children.length, 3);
+    assert.equal(header.children[1].props.width, 'hug-contents');
+    assert.equal(header.children[2].props.width, 48);
+    assert.equal(header.children[2].props.horizontalAlignText, 'right');
+    assert.equal(typeof header.props.onClick, 'function');
+  }
+  assert.equal(findAll(tree, n => n.props?.name === 'Entry date').length, 4);
+  assert.deepEqual([...f.records.values()], before);
 });
 
 
